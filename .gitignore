@@ -1,0 +1,15 @@
+# Python: virtual environment and cache files
+.venv/
+__pycache__/
+*.pyc
+
+# Local database and secret settings
+db.sqlite3
+.env
+
+# JavaScript: installed packages and build output
+node_modules/
+dist/
+
+# Data files (remove this line if Mikora wants the CSV included)
+*.csv
