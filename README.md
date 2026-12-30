@@ -2,7 +2,9 @@
 
 Sales insights from a CSV file.
 
-**Live site:** https://salesboard.onrender.com
+**Live site:**     tinyurl.com/SalebsBoard-by-Safeer
+                for (https://salesboard.onrender.com)
+                
 ![SalesBoard dashboard](Screenshot2.png)
 ![SalesBoard dashboard](Screenshot.png)
 
