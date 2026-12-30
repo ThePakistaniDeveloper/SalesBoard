@@ -1,8 +1,12 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Charts from './Charts'
 import DataTable from './DataTable'
 import Filters from './Filters'
+import { money } from './format'
 import SummaryCard from './SummaryCard'
+
+// Backend address: taken from the host settings when deployed, else local
+const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 function App() {
   const [message, setMessage] = useState('Choose a CSV file to begin.')
@@ -10,6 +14,7 @@ function App() {
   const [data, setData] = useState(null)       // latest reply from Django
   const [options, setOptions] = useState(null) // dropdown choices
   const [busy, setBusy] = useState(false)      // true while waiting
+  const fileInput = useRef(null) // lets us reach the file box
 
   // Send the file and the chosen filters to Django
   async function send(csv, filters = {}) {
@@ -22,7 +27,7 @@ function App() {
     setMessage('Loading...')
 
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/upload/', {
+      const res = await fetch(`${API}/api/upload/`, {
         method: 'POST',
         body: form,
       })
@@ -49,36 +54,59 @@ function App() {
     send(csv)
   }
 
+    // Unload the CSV and return to the starting screen
+  function clearAll() {
+    setFile(null)
+    setData(null)      // removes cards, charts and table
+    setOptions(null)   // removes the filters
+    setMessage('Choose a CSV file to begin.')
+    fileInput.current.value = '' // empties the file box
+  }
+
   // Format numbers with commas
   const num = (n) => n.toLocaleString('en-US')
 
   return (
-    <div className="min-h-screen bg-slate-100 p-8">
-      <h1 className="text-3xl font-bold text-slate-800">SalesBoard</h1>
+    <div className="min-h-screen bg-slate-100">
+      {/* Top bar */}
+      <header className="bg-slate-800 px-8 py-5 text-white">
+        <h1 className="text-2xl font-bold">SalesBoard</h1>
+        <p className="text-sm text-slate-300">Sales insights from your CSV</p>
+      </header>
 
-      {/* Upload box */}
-      <div className="mt-4 rounded-lg bg-white p-4 shadow">
-        <input type="file" accept=".csv" onChange={handleFile} />
-        <p className="mt-3 text-slate-600">{message}</p>
-      </div>
+      <main className="mx-auto max-w-7xl p-4 sm:p-8">
+        {/* Upload box */}
+        <div className="rounded-xl bg-white p-5 shadow-sm">
+          <input ref={fileInput} type="file" accept=".csv" onChange={handleFile}
+            className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white" />
+                    {/* Shown only when a file is loaded */}
+          {file && (
+            <button onClick={clearAll} disabled={busy}
+              className="ml-3 rounded-lg border px-4 py-2 text-sm hover:bg-slate-100 disabled:opacity-40">
+              Clear
+            </button>
+          )}
+          <p className="mt-3 text-slate-600">{message}</p>
+        </div>
 
-      {/* Filters appear after a successful upload */}
-      {options && (
-        <Filters options={options} busy={busy} onApply={(f) => send(file, f)} />
-      )}
+        {/* Filters appear after a successful upload */}
+        {options && (
+          <Filters options={options} busy={busy} onApply={(f) => send(file, f)} />
+        )}
 
-      {/* Cards, charts and table, only when there are matching rows */}
-      {data && data.rows > 0 && (
-        <>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            <SummaryCard title="Total Sales" value={'$' + num(data.summary.total_sales)} />
-            <SummaryCard title="Total Profit" value={'$' + num(data.summary.total_profit)} />
-            <SummaryCard title="Total Orders" value={num(data.summary.total_orders)} />
-          </div>
-          <Charts charts={data.charts} />
-          <DataTable records={data.records} />
-        </>
-      )}
+        {/* Cards, charts and table, only when there are matching rows */}
+        {data && data.rows > 0 && (
+          <>
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              <SummaryCard title="Total Sales" value={money(data.summary.total_sales)} />
+              <SummaryCard title="Total Profit" value={money(data.summary.total_profit)} />
+              <SummaryCard title="Total Orders" value={num(data.summary.total_orders)} />
+            </div>
+            <Charts charts={data.charts} />
+            <DataTable records={data.records} />
+          </>
+        )}
+      </main>
     </div>
   )
 }

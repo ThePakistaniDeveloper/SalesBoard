@@ -28,8 +28,10 @@ DEBUG = "RENDER" not in os.environ
 # SECURITY WARNING: don't run with debug turned on in production!
 
 
-
-ALLOWED_HOSTS = []
+# Addresses Django will answer to; Render supplies its own automatically
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
 
 
 # Application definition
@@ -133,6 +135,7 @@ MAILERS = {
     },
 }
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-]
+# Frontends allowed to call this backend
+CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]
+if os.environ.get("FRONTEND_URL"):  # we'll set this on Render later
+    CORS_ALLOWED_ORIGINS.append(os.environ["FRONTEND_URL"])

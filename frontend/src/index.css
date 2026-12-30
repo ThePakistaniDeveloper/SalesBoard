@@ -1,1 +1,7 @@
 @import "tailwindcss";
+/* Site-wide theme: change a value here and every use of it follows */
+@theme {
+  --color-blue-600: #7c3aed;   /* buttons and card edges turn purple */
+  --color-slate-800: #1e1b4b;  /* top bar, table header and dark text */
+  --color-slate-100: #fef3c7;  /* page background turns light cream */
+}
