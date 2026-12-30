@@ -98,7 +98,7 @@ function App() {
         {!file && <Features />}
 
                 {/* Upload box */}
-        <div className="rounded-xl bg-white p-6 text-center shadow-sm">
+        <div id="upload" className="rounded-xl bg-white p-6 text-center shadow-sm">
           {/* Both choices in one row; they wrap on small screens */}
           <div className="flex flex-wrap items-center justify-center gap-4">
             <input ref={fileInput} type="file" accept=".csv" onChange={handleFile}
