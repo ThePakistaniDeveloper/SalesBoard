@@ -3,8 +3,8 @@
 Sales insights from a CSV file.
 
 **Live site:** https://salesboard.onrender.com
-![SalesBoard dashboard](screenshot2.png)
-![SalesBoard dashboard](screenshot.png)
+![SalesBoard dashboard](Screenshot2.png)
+![SalesBoard dashboard](Screenshot.png)
 
 ## Features
 - Upload a sales CSV, or try the sample data
