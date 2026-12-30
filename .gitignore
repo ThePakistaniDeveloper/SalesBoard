@@ -13,3 +13,5 @@ dist/
 
 # Data files (remove this line if Mikora wants the CSV included)
 *.csv
+# Exception: the demo file must be uploaded
+!frontend/public/sample.csv
